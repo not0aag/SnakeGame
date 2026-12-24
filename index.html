@@ -1,15 +1,146 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport", content="width=device-width, initial-scale=1.0">
-        <title>Snake</title>
-        <link rel="stylesheet" href="snake.css">
-        <script src="snake.js"></script>
-    </head>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070814" />
+    <meta name="description" content="SNAKE // NEON — a polished arcade Snake game with modes, power-ups, themes, and procedural audio." />
+    <title>SNAKE // NEON</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">Arcade cabinet</p>
+            <h1>SNAKE <span>// NEON</span></h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-mute" aria-pressed="false" aria-label="Mute audio">Mute</button>
+          <button type="button" class="icon-btn" id="btn-pause" aria-label="Pause game">Pause</button>
+        </div>
+      </header>
 
-    <body>
-        <h1>Snake Game by Alen</h1>
-        <canvas id="board"></canvas>
-    </body>
+      <main class="layout">
+        <section class="stage" aria-label="Game board">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="board" width="500" height="500" aria-label="Snake game canvas"></canvas>
+            <div class="overlay" id="overlay-ready" hidden>
+              <p class="prompt">Press an arrow, swipe, or tap the pad</p>
+            </div>
+            <div class="overlay" id="overlay-pause" hidden>
+              <h2>Paused</h2>
+              <p>Press P or Esc to resume</p>
+              <button type="button" class="btn primary" id="btn-resume">Resume</button>
+            </div>
+            <div class="overlay" id="overlay-over" hidden>
+              <h2 id="over-title">Game Over</h2>
+              <dl class="stats-grid" id="over-stats"></dl>
+              <p class="share" id="over-share" hidden></p>
+              <div class="overlay-actions">
+                <button type="button" class="btn primary" id="btn-retry">Play again</button>
+                <button type="button" class="btn" id="btn-menu">Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-actions">
+            <button type="button" class="btn primary" id="btn-start-stage">Start run</button>
+          </div>
+
+          <div class="hud" id="hud" aria-live="polite">
+            <div><span>Score</span><strong id="hud-score">0</strong></div>
+            <div><span>Best</span><strong id="hud-best">0</strong></div>
+            <div><span>Combo</span><strong id="hud-combo">x1</strong></div>
+            <div><span>Mode</span><strong id="hud-mode">Classic</strong></div>
+            <div id="hud-time-wrap" hidden><span>Time</span><strong id="hud-time">60</strong></div>
+          </div>
+          <div class="effects" id="hud-effects" aria-label="Active power-ups"></div>
+
+          <div class="dpad" id="dpad" aria-label="On-screen direction pad">
+            <button type="button" class="pad up" data-dir="up" aria-label="Up">▲</button>
+            <button type="button" class="pad left" data-dir="left" aria-label="Left">◀</button>
+            <button type="button" class="pad right" data-dir="right" aria-label="Right">▶</button>
+            <button type="button" class="pad down" data-dir="down" aria-label="Down">▼</button>
+          </div>
+        </section>
+
+        <aside class="panel" id="panel">
+          <nav class="tabs" aria-label="Main menu">
+            <button type="button" class="tab is-active" data-screen="play">Play</button>
+            <button type="button" class="tab" data-screen="scores">Scores</button>
+            <button type="button" class="tab" data-screen="stats">Stats</button>
+            <button type="button" class="tab" data-screen="settings">Settings</button>
+            <button type="button" class="tab" data-screen="help">Help</button>
+          </nav>
+
+          <section class="screen is-active" data-screen="play">
+            <h2>Select mode</h2>
+            <div class="mode-grid" id="mode-grid"></div>
+            <fieldset class="diff">
+              <legend>Difficulty</legend>
+              <label><input type="radio" name="difficulty" value="chill" /> Chill</label>
+              <label><input type="radio" name="difficulty" value="classic" checked /> Classic</label>
+              <label><input type="radio" name="difficulty" value="insane" /> Insane</label>
+            </fieldset>
+            <button type="button" class="btn primary wide" id="btn-start">Start run</button>
+          </section>
+
+          <section class="screen" data-screen="scores" hidden>
+            <h2>High scores</h2>
+            <label class="field">Mode
+              <select id="score-mode"></select>
+            </label>
+            <ol class="score-list" id="score-list"></ol>
+          </section>
+
+          <section class="screen" data-screen="stats" hidden>
+            <h2>Lifetime stats</h2>
+            <dl class="stats-grid" id="life-stats"></dl>
+            <h3>Achievements</h3>
+            <ul class="achieve-list" id="achieve-list"></ul>
+          </section>
+
+          <section class="screen" data-screen="settings" hidden>
+            <h2>Settings</h2>
+            <label class="field">Theme
+              <select id="set-theme"></select>
+            </label>
+            <label class="field">Music volume
+              <input type="range" id="set-music" min="0" max="1" step="0.01" />
+            </label>
+            <label class="field">SFX volume
+              <input type="range" id="set-sfx" min="0" max="1" step="0.01" />
+            </label>
+            <label class="check"><input type="checkbox" id="set-mute" /> Mute all audio</label>
+            <label class="check"><input type="checkbox" id="set-crt" /> CRT scanlines</label>
+            <label class="check"><input type="checkbox" id="set-motion" /> Reduce motion</label>
+            <label class="check"><input type="checkbox" id="set-colorblind" /> Colorblind-safe food</label>
+            <label class="check"><input type="checkbox" id="set-dpad" /> Show on-screen pad</label>
+            <h3>Remap Player 1</h3>
+            <div class="remap" id="remap"></div>
+            <p class="hint">Click a binding, then press a key. Player 2 stays on WASD.</p>
+          </section>
+
+          <section class="screen" data-screen="help" hidden>
+            <h2>How to play</h2>
+            <ul class="help-list">
+              <li>Steer with arrows, WASD, swipe, the on-screen pad, or a gamepad.</li>
+              <li>Eat apples to grow. Chain bites quickly to raise your combo multiplier.</li>
+              <li>Power-ups use distinct shapes as well as color. Watch the timer chips.</li>
+              <li>P or Esc pauses. R restarts. M mutes.</li>
+              <li>2-Player: P1 uses the remapped keys or arrows, P2 uses WASD.</li>
+              <li>Daily Challenge uses a UTC date seed so everyone gets the same board.</li>
+            </ul>
+            <p class="credit">Made by Alen. Rebuilt as SNAKE // NEON.</p>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>
