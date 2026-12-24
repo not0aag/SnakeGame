@@ -72,7 +72,7 @@ npm run build
 
 `npm test` runs Vitest coverage for movement, wall edges, food placement, input buffering, scoring, power-up timers, seeded RNG, daily boards, and AI path validity.
 
-GitHub Actions runs lint, tests, and the production build on every push and pull request. Pushes to `main` deploy `dist/` to GitHub Pages.
+GitHub Actions runs lint, tests, and the production build on every push to `main` and every pull request. GitHub Pages deployment is a separate workflow: enable Pages in the repository settings, then run **Deploy Pages** from the Actions tab.
 
 ## Project layout
 
